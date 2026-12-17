@@ -1,13 +1,3 @@
-
-
-[data-has-hero] header {
-	border-bottom: 1px solid transparent;
-	background-color: transparent;
-	-webkit-backdrop-filter: blur(4px);
-	backdrop-filter: blur(4px);
-}
-
-
 /* 调整卡片的圆角同LinkCard一致 */
 .card {
     border-radius: 0.5rem;
@@ -348,27 +338,81 @@
 	}
 }
 
-
-
-  .showcase-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    margin: 0 0 2rem 0;
-    color: var(--sl-color-text);
-    text-align: center;
-  }
-
-  .domain-main {
-    background: linear-gradient(135deg, var(--sl-color-accent), var(--sl-color-accent-high));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-
 .main-pane {
   --sl-content-margin-inline: auto;
+}
+.page > .header {
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--sl-color-bg) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 3px;
+}
+.sidebar-pane {
+  background: var(--soft);
+}
+.sidebar-content .top-level summary,
+.sidebar-content .top-level a {
+  padding-block: 0.48rem;
+  border-radius: 0.45rem;
+}
+.sidebar-content .top-level .large {
+  font-size: 1rem;
+}
+.sidebar-content .top-level summary:hover,
+.sidebar-content .top-level a:hover,
+.sidebar-content .top-level a[aria-current='page'] {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+}
+[data-has-sidebar] main h1#_top {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.32;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+[data-has-sidebar] .sl-markdown-content {
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)) {
+  color: var(--sl-color-text-accent);
+}
+.sl-markdown-content :is(video, audio, iframe) {
+  max-width: 100%;
+}
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  background: var(--soft);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+main .content-panel + .content-panel {
+  padding-top: 0.5rem;
+}
+[data-has-sidebar] .sl-markdown-content > :first-child {
+  margin-top: 1.25rem;
+}
+@media (max-width: 49.99rem) {
+  starlight-menu-button button {
+    --sl-menu-button-size: 2.5rem;
+    box-shadow: none;
+    padding: 0.6rem;
+    margin-inline-end: -0.5rem;
+  }
+  .sidebar-content .top-level summary,
+  .sidebar-content .top-level a {
+    padding-block: 0.7rem;
+  }
 }

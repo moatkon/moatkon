@@ -34,7 +34,7 @@
 	height: auto;
 }
 
-:root[data-theme="dark"] .sl-markdown-content img {
+:root[data-theme="dark"] .sl-markdown-content img:not(:where(.not-content *)) {
 	background-color: #FFFCF0;
 	border-radius: 0.5rem;
 	padding: 0.25rem;

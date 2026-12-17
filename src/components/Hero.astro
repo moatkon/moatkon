@@ -1,0 +1,163 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro';
+import Glyph from './Glyph.astro';
+const { id, entry } = Astro.locals.starlightRoute;
+---
+{id !== '' ? <Default /> : (
+  <section class="intro">
+    <div>
+      <p class="eyebrow">{entry.data.hero?.tagline}</p>
+      <h1 id="_top" data-page-title>{entry.data.title}</h1>
+      <p class="lead">你好，我是 <strong>Moatkon</strong>。<br/>在这里记录技术探索、学习笔记和生活灵感。</p>
+      <div class="actions">
+        <a href="/software-engineer/readme/"><Glyph name="book" size={19}/>开始阅读</a>
+        <a href="https://links.moatkon.com"><Glyph name="mail" size={18}/>联系我</a>
+      </div>
+    </div>
+    <img class="day" src="/art/moat.png" alt="" fetchpriority="high" width="344" height="174"/>
+    <img class="night" src="/art/moat-night.png" alt="" width="344" height="174"/>
+  </section>
+)}
+
+<style>
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(2.75rem, 4.2vw, 4rem) clamp(3rem, 4.6vw, 4.7rem);
+  }
+  :global([data-theme='light']) .night,
+  :global([data-theme='dark']) .day {
+    display: none;
+  }
+  .intro > div {
+    position: relative;
+    z-index: 1;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--sl-color-text-accent);
+    font:
+      700 0.87rem/1.4 ui-monospace,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--brand-blue);
+    box-shadow:
+      12px 0 #6ea4ff,
+      24px 0 #b1d5ff;
+    margin-right: 24px;
+  }
+  h1 {
+    font-size: clamp(4rem, 5.8vw, 5.25rem);
+    line-height: 1.14;
+    font-weight: 850;
+    letter-spacing: 0.02em;
+    color: var(--sl-color-white);
+    margin: 0.9rem 0 1.25rem;
+  }
+  h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.15em;
+    height: 0.15em;
+    background: var(--brand-blue);
+    margin-left: 0.075em;
+  }
+  .lead {
+    font-size: clamp(1rem, 1.35vw, 1.16rem);
+    line-height: 1.85;
+    color: var(--muted);
+  }
+  strong {
+    color: var(--sl-color-white);
+    font-weight: 650;
+  }
+  img {
+    width: 57%;
+    height: auto;
+    image-rendering: pixelated;
+    pointer-events: none;
+    margin-right: -1.2%;
+  }
+  .actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.85rem;
+  }
+  a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.68rem 1.4rem;
+    line-height: 1.5;
+    border-radius: 0.65rem;
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    box-shadow: 0 2px 4px #24325008;
+    transition:
+      background 0.18s,
+      transform 0.18s;
+  }
+  a:first-child {
+    color: white;
+    background: #255fea;
+    border-color: #255fea;
+    box-shadow: 0 3px 7px #2456ef22;
+  }
+  a:hover {
+    transform: translateY(-2px);
+    background: var(--soft);
+  }
+  a:first-child:hover {
+    background: #164bd1;
+  }
+  @media (max-width: 56rem) {
+    img {
+      width: 52%;
+    }
+    .actions {
+      gap: 0.75rem;
+    }
+    a {
+      padding-inline: 1.05rem;
+    }
+  }
+  @media (max-width: 46rem) {
+    .intro {
+      text-align: center;
+      flex-direction: column;
+      gap: 2rem;
+      padding-block: 2.3rem;
+    }
+    .eyebrow,
+    .actions {
+      justify-content: center;
+    }
+    h1 {
+      margin: 0.75rem 0;
+      font-size: 3.7rem;
+    }
+    .lead {
+      font-size: clamp(0.86rem, 3.85vw, 1rem);
+    }
+    .actions {
+      margin-top: 1.35rem;
+      font-size: 0.94rem;
+    }
+    img {
+      width: min(100%, 28rem);
+      margin: 0;
+    }
+  }
+</style>

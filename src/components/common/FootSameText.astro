@@ -1,45 +1,32 @@
 ---
-// 将日期格式化为 YYYY-MM-DD HH:mm:ss 格式
-function formatDateTime(date: Date) {
-	const utc8Time = new Date(date.getTime() + 8 * 60 * 60 * 1000); // Adjust to UTC+8
-  return utc8Time.toISOString().replace('T', ' ').substring(0, 11).replaceAll(':','').replaceAll(' ','').replaceAll('-','.'); // Format as YYYY-MM-DD HH:mm:ss
-
-}
-
-const buildDate = new Date();
-const version = formatDateTime(buildDate);
+const version = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '.');
 ---
-
-<p style="text-align:center;font-size:small;color:var(--sl-color-gray-3)">
-    <a class="kudos" href="https://starlight.astro.build">
-        基于Starlight构建
-    </a>
-	| 
-	<a class="kudos" href="/flexoki">
-        主题色: Flexoki
-    </a>
-	| 构建日期: {version} 	 | 
-	 <a class="kudos" href="/change-log">
-		Change Log
-    </a> 	 | 
-	 <a class="kudos" href="https://ko-fi.com/moatkon">
-		Ko-fi
-    </a>
-</p>
+<div class="credits" data-pagefind-ignore>
+  <a href="https://starlight.astro.build">基于 Starlight 构建</a>
+  <a href="/flexoki">Flexoki 配色</a>
+  <a href="/change-log">更新日志</a>
+  <a href="https://ko-fi.com/moatkon">Ko-fi</a>
+  <span>构建于 {version}</span>
+</div>
 
 <style>
-	.kudos {
-		align-items: center;
-		gap: 0.5em;
-		margin: 1.5rem auto;
-		font-size: var(--sl-text-xs);
-		text-decoration: none;
-		color: var(--sl-color-gray-3);
-	}
-	.kudos :global(svg) {
-		color: var(--sl-color-orange);
-	}
-	.kudos:hover {
-		color: var(--sl-color-white);
-	}
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+    padding: 0.45rem 0;
+  }
+  a:hover {
+    color: var(--sl-color-text-accent);
+  }
 </style>

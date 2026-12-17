@@ -78,7 +78,7 @@ export default defineConfig({
         }),
         // starlightImageZoom({ showCaptions: false }),
       ],
-      title: isPrd ? "Moatkon" : "Dev",
+      title: "Moatkon",
       lastUpdated: true,
       // logo: {
       //   light: '/src/assets/moatkon.svg',
@@ -117,7 +117,7 @@ export default defineConfig({
           tag: "meta",
           attrs: {
             name: "theme-color",
-            content: "#100f0f",
+            content: "#101521",
             media: "(prefers-color-scheme: dark)",
           },
         },
@@ -125,7 +125,7 @@ export default defineConfig({
           tag: "meta",
           attrs: {
             name: "theme-color",
-            content: "#fffcf0",
+            content: "#ffffff",
             media: "(prefers-color-scheme: light)",
           },
         },
@@ -216,6 +216,8 @@ export default defineConfig({
       components: {
         Footer: "./src/components/Footer.astro",
         Header: './src/components/Header.astro',
+        Hero: "./src/components/Hero.astro",
+        PageTitle: "./src/components/PageTitle.astro",
         TableOfContents: './src/components/TableOfContents.astro',
       },
       social: [

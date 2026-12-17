@@ -1,37 +1,17 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
-import FootSameText from "./common/FootSameText.astro";
-import GoogleAd from "./common/GoogleAd.astro";
-import GiscusComments from "./common/GiscusComments.astro";
+import FootSameText from './common/FootSameText.astro';
+import GoogleAd from './common/GoogleAd.astro';
+import GiscusComments from './common/GiscusComments.astro';
 
-// 首页
-const isHomepage = Astro.locals.starlightRoute.id === '';
-// 404页面
-const isNotFound = Astro.locals.starlightRoute.id === '404';
-// 是否是生产环境 (构建时判断, 不依赖具体部署平台)
-const isPrd = import.meta.env.PROD;
-
-// 判断是否应该显示评论
-// 只在非首页、非404页面、生产环境下显示评论
-const shouldShowComments = !isHomepage && !isNotFound && isPrd;
-
+const { id } = Astro.locals.starlightRoute;
 ---
-{
-	(isHomepage || isNotFound || !isPrd) ? (
-	  <footer>
-		{/* <GiscusComments /> */}
-		<FootSameText />
-	  </footer>
-	) : (
-	  <>
-		<Default {...Astro.props}>
-		  <slot />
-		</Default>
-		<GoogleAd />
-		{shouldShowComments && <GiscusComments />}
-		<FootSameText />
-	  </>
-	)
-  }
-
-
+{id === '' || id === '404' ? (
+  <footer><FootSameText /></footer>
+) : (
+  <>
+    <Default><slot /></Default>
+    {import.meta.env.PROD && <><GoogleAd /><GiscusComments /></>}
+    <FootSameText />
+  </>
+)}

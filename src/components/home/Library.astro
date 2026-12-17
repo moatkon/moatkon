@@ -1,0 +1,373 @@
+---
+import { getCollection } from 'astro:content';
+import Glyph from '../Glyph.astro';
+import { topics } from './topics';
+
+const docs = await getCollection('docs', ({ data }) => !data.draft);
+// When a batch update touches many posts, show different topics first.
+const ranks = new Map<string, number>();
+const posts = docs
+  .flatMap(({ id, data }) => {
+    const topic = topics.find((item) => item.id === id.split('/')[0]);
+    if (!topic) return [];
+    const date = data.lastUpdated instanceof Date ? data.lastUpdated.toISOString().slice(0, 10) : '';
+    const key = date + topic.id;
+    const rank = ranks.get(key) ?? 0;
+    ranks.set(key, rank + 1);
+    return [{ title: data.title, date, rank, topic, href: '/' + id + '/' }];
+  })
+  .sort((a, b) => b.date.localeCompare(a.date) || a.rank - b.rank);
+
+const sites = [
+  ['X2Post 创造者社区', 'https://x2post.com'],
+  ['博客', 'https://blog.moatkon.com'],
+  ['简历', 'https://resume.moatkon.com'],
+  ['个人链接', 'https://links.moatkon.com'],
+  ['订阅管理', 'https://subs.moatkon.com'],
+];
+---
+<div class="library not-content">
+  <section id="topics" aria-labelledby="topics-title">
+    <div class="section-head">
+      <h2 id="topics-title"><Glyph name="layers" size={24}/>知识库</h2>
+      <a class="count" href="#recent">{topics.length} 个主题 · {posts.length} 篇文章</a>
+    </div>
+    <div class="topics">
+      {topics.map(topic => (
+        <a href={topic.href} class="topic">
+          <img src={'/art/' + topic.icon + '.png'} width="48" height="48" alt="" />
+          <div>
+            <h3>{topic.title}</h3>
+            <p>{topic.description}</p>
+          </div>
+          <Glyph name="arrow" size={18}/>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section id="recent" aria-labelledby="recent-title" data-pagefind-ignore>
+    <div class="section-head">
+      <h2 id="recent-title"><Glyph name="clock" size={24}/>最近更新</h2>
+      <select aria-label="按主题筛选文章" hidden>
+        <option value="">全部主题</option>
+        {topics.map(topic => <option value={topic.id}>{topic.title}</option>)}
+      </select>
+    </div>
+    <ul id="post-list">
+      {posts.map(({ title, href, date, topic }) => (
+        <li data-topic={topic.id}>
+          <a href={href}>
+            <span>{title}</span>
+            <small>{topic.title}</small>
+            <time datetime={date || undefined}>{date}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <button hidden type="button" aria-controls="post-list">加载更多 <Glyph name="chevron" size={16}/></button>
+  </section>
+  <aside aria-label="Moatkon 的其他站点">
+    <h2>Moatkon’s</h2>
+    <div class="sites">
+      {sites.map(([name, href]) => <a href={href} target="_blank" rel="noopener noreferrer">{name}<Glyph name="external" size={15}/></a>)}
+    </div>
+  </aside>
+  <section>
+    <h2 lang="en">Like</h2>
+    <div class="quotes">
+      <div>
+        <h3 lang="en">“Does this help growth or not?”</h3>
+        <p>“这是否有助于生长？” 可以经常问问自己这段时间做的事情，是否有利于增长。增长的可以是余额、技能、睡眠时间等等。确保自己所做的事情保持正向收益。</p>
+        <a href="/english/internet/what-i-learned-working-for-mark-zuckerberg">What I Learned Working For Mark Zuckerberg</a>
+      </div>
+      <div>
+        <h3>书里面的一句话</h3>
+        <p>“生存法则很简单，就是忍人所不忍，能人所不能。忍是一条线，能是一条线，两者的间距就是生存机会。”</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#recent select')!;
+  const button = document.querySelector<HTMLButtonElement>('#recent button')!;
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('#post-list li'));
+  let limit = 6;
+  function refresh() {
+    let matches = 0;
+    for (const row of rows) {
+      const match = !select.value || row.dataset.topic === select.value;
+      row.hidden = !match || ++matches > limit;
+    }
+    button.hidden = matches <= limit;
+  }
+  select.hidden = false;
+  select.addEventListener('change', () => {
+    limit = 6;
+    refresh();
+  });
+  button.addEventListener('click', () => {
+    const first = rows.find((row) => row.hidden && (!select.value || row.dataset.topic === select.value));
+    limit += 12;
+    refresh();
+    first?.querySelector('a')?.focus({ preventScroll: true });
+  });
+  refresh();
+</script>
+
+<style>
+  :global(html:has(.intro)) {
+    --sl-content-width: var(--site-width);
+    --sl-content-pad-x: var(--sl-nav-pad-x);
+  }
+  :global(main:has(.intro) .content-panel) {
+    padding-block: 0;
+  }
+  :global(.intro ~ .sl-markdown-content) {
+    margin: 0;
+  }
+  .library {
+    display: grid;
+    gap: 3.35rem;
+    padding-bottom: 3rem;
+  }
+  .section-head,
+  h2,
+  .topic,
+  li a,
+  .sites,
+  .sites a,
+  button:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  .section-head {
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  h2,
+  h3 {
+    color: var(--sl-color-white);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  h2 {
+    font-size: 1.55rem;
+    gap: 0.65rem;
+  }
+  h2 :global(svg) {
+    color: var(--brand-blue);
+  }
+  h3 {
+    font-size: 1.16rem;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:hover,
+  button:hover,
+  select:hover,
+  .topic:hover h3 {
+    color: var(--sl-color-text-accent);
+  }
+  .count,
+  small,
+  time,
+  select,
+  .quotes a {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .topic {
+    position: relative;
+    padding: 1.5rem 1.35rem;
+    gap: 1.15rem;
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    box-shadow: 0 2px 5px #12295006;
+    background: var(--tile);
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s,
+      border-color 0.18s;
+  }
+  .topic:hover {
+    border-color: var(--brand-blue);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #16318110;
+  }
+  .topic img {
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+  .topic p {
+    font-size: 0.89rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 0.38rem;
+  }
+  .topic > :global(svg) {
+    position: absolute;
+    top: 1.8rem;
+    right: 1.35rem;
+    color: var(--quiet);
+    transition: transform 0.18s;
+  }
+  .topic:hover :global(svg) {
+    color: inherit;
+    transform: translateX(3px);
+  }
+  #recent .section-head {
+    margin-bottom: 0.8rem;
+  }
+  select,
+  button {
+    cursor: pointer;
+    background: var(--tile);
+    border: 1px solid var(--rule);
+    padding: 0.42rem 0.7rem;
+    border-radius: 0.55rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    border-bottom: 1px solid var(--rule);
+  }
+  li a {
+    gap: 1.5rem;
+    padding: 1rem 0;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  small,
+  time {
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+  small {
+    margin-left: auto;
+  }
+  button {
+    margin: 1.35rem auto 0;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+  }
+  .sites {
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+  .sites a {
+    gap: 0.45rem;
+  }
+  .sites a:first-child {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+  .quotes > div {
+    border-left: 3px solid var(--rule);
+    padding-left: 1.25rem;
+  }
+  .quotes p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--muted);
+    margin: 0.6rem 0;
+  }
+  .quotes a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 68rem) {
+    .topic {
+      padding: 1.25rem 1rem;
+      gap: 0.85rem;
+    }
+    .topic > :global(svg) {
+      top: 1.55rem;
+      right: 1rem;
+    }
+    .topic p {
+      font-size: 0.83rem;
+    }
+    .topic img {
+      width: 42px;
+      height: 42px;
+    }
+    .topics {
+      gap: 0.85rem;
+    }
+  }
+  @media (max-width: 61rem) {
+    .topics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .topics,
+    .quotes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .topic {
+      padding: 1rem 1.1rem;
+      gap: 1rem;
+      border-radius: 0.85rem;
+    }
+    .topic > :global(svg) {
+      top: 1.25rem;
+    }
+    .topic p {
+      margin-top: 0.22rem;
+    }
+    .library {
+      gap: 2.35rem;
+    }
+    .count {
+      font-size: 0.78rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+      gap: 0.5rem;
+    }
+    h3 {
+      font-size: 1.06rem;
+    }
+    .section-head {
+      margin-bottom: 1rem;
+    }
+    li a {
+      flex-wrap: wrap;
+      gap: 0.4rem 0.75rem;
+    }
+    li span {
+      width: 100%;
+    }
+    small {
+      margin-left: 0;
+    }
+    time,
+    small {
+      font-size: 0.8rem;
+    }
+  }
+</style>

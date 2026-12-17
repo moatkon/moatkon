@@ -1,7 +1,310 @@
 ---
-import Default from "@astrojs/starlight/components/Header.astro";
-import ProgressIndicator from "./common/ProgressIndicator.astro";
----
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ProgressIndicator from './common/ProgressIndicator.astro';
+import Glyph from './Glyph.astro';
+import { topics } from './home/topics';
 
-<ProgressIndicator />
-<Default><slot /></Default>
+const { id, hasSidebar } = Astro.locals.starlightRoute;
+---
+{hasSidebar && <ProgressIndicator />}
+<div class="mast">
+  <a href="/" class="brand">
+    <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="#275ff0" d="M16 1h2v8h4v8h3v-6h3v3h3v-3h3v10h-2v10h2v3H21v-7h-2v-2h-4v2h-2v7H0v-3h2V21H0V11h3v3h3v-3h3v6h3V9h4z"/>
+      <path fill="#68acff" d="M2 21h3v10H2zM12 9h3v8h-3zM18 1h9v5h-9z"/>
+      <path fill="#1941bb" d="M29 21h3v10h-3zM19 9h3v8h-3zM22 31h12v3H21zM0 31h13v3H0z"/>
+      <path fill="#fff" d="M16 13h2v5h-2zM6 22h2v4H6zm20 0h2v4h-2z"/>
+    </svg>
+    Moatkon
+  </a>
+  <nav aria-label="主导航" class="links">
+    <a href="/" aria-current={id === '' ? 'page' : undefined}>首页</a>
+    <details>
+      <summary class:list={{active:hasSidebar}}>知识库 <Glyph name="chevron" size={14}/></summary>
+      <div class="popover">
+        {topics.map(topic => <a href={topic.href}><img src={'/art/' + topic.icon + '.png'} width="24" height="24" alt=""/>{topic.title}</a>)}
+        <a href="/#topics">浏览全部主题 <Glyph name="arrow" size={16}/></a>
+      </div>
+    </details>
+    <a href="https://blog.moatkon.com" target="_blank" rel="noopener">博客 <Glyph name="external" size={14}/></a>
+    <a href="/contact" aria-current={id === 'contact' ? 'page' : undefined}>关于我</a>
+  </nav>
+  <div class="tools print:hidden">
+    <Search />
+    <div class="social"><SocialIcons /></div>
+    <div class="scheme">
+      <span class="day"><Glyph name="sun"/></span>
+      <span class="night"><Glyph name="moon"/></span>
+      <ThemeSelect />
+    </div>
+    {!hasSidebar && <details class="mobile">
+      <summary aria-label="站点导航"><Glyph name="menu"/></summary>
+      <nav class="popover" aria-label="移动导航">
+        <a href="/">首页</a>
+        <a href="/#topics">知识库</a>
+        <a href="/#recent">最近更新</a>
+        <a href="https://blog.moatkon.com">博客 <Glyph name="external" size={14}/></a>
+        <a href="/contact">关于我</a>
+        <div class="mobile-social"><SocialIcons /></div>
+      </nav>
+    </details>}
+  </div>
+</div>
+
+<script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('.mast details')) {
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && (!menu.contains(event.target) || event.target.closest('a')))
+        menu.open = false;
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .mast,
+  .brand,
+  .links,
+  .tools,
+  .social,
+  a,
+  summary,
+  .mobile-social {
+    display: flex;
+    align-items: center;
+  }
+  .mast {
+    max-width: var(--site-width);
+    margin: auto;
+    height: 100%;
+    gap: clamp(2rem, 5vw, 4.75rem);
+    color: var(--sl-color-white);
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  :global([data-has-sidebar]) .mast {
+    max-width: none;
+  }
+  a,
+  summary {
+    gap: 0.35rem;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .brand {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    gap: 0.62rem;
+  }
+  .links {
+    white-space: nowrap;
+    gap: clamp(1.2rem, 2.4vw, 2.25rem);
+    height: 100%;
+  }
+  .links > a,
+  .links > details,
+  .links summary {
+    height: 100%;
+    position: relative;
+  }
+  .links [aria-current],
+  .active,
+  a:not(.brand):hover,
+  summary:hover {
+    color: var(--sl-color-text-accent);
+  }
+  .links [aria-current]::after,
+  .active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    height: 3px;
+    background: var(--brand-blue);
+    border-radius: 3px 3px 0 0;
+    width: 100%;
+  }
+  summary {
+    list-style: none;
+    min-height: 40px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details {
+    position: relative;
+  }
+  .popover {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: -1rem;
+    width: 13rem;
+    padding: 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--sl-color-bg);
+    box-shadow: 0 12px 40px #081f481a;
+    max-height: calc(100dvh - var(--sl-nav-height) - 2rem);
+    overflow: auto;
+  }
+  .popover a {
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    gap: 0.75rem;
+  }
+  .popover a:hover {
+    background: var(--soft);
+  }
+  img {
+    image-rendering: pixelated;
+  }
+  .tools {
+    margin-left: auto;
+    gap: 1.35rem;
+  }
+  .tools :global([data-open-modal]) {
+    width: clamp(11rem, 18vw, 16rem);
+    height: 2.4rem;
+    border-radius: 0.62rem;
+    background: var(--soft);
+    border-color: var(--rule);
+    color: var(--muted);
+  }
+  .tools :global([data-open-modal] > svg) {
+    font-size: 1.12rem;
+  }
+  .tools :global([data-open-modal] > kbd) {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--rule);
+    font-size: 0.75rem;
+  }
+  .social,
+  .mobile-social {
+    gap: 1.1rem;
+    font-size: 1.25rem;
+  }
+  .mast :global(a[rel='me']) {
+    color: inherit;
+    margin: -0.42em;
+    padding: 0.42em;
+  }
+  .mast :global(a[rel='me']:hover) {
+    color: var(--sl-color-text-accent);
+  }
+  .scheme {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-inline: -0.6rem;
+  }
+  .scheme:before {
+    content: '';
+    position: absolute;
+    left: -0.6rem;
+    height: 1.2rem;
+    border-left: 1px solid var(--rule);
+  }
+  .scheme span {
+    display: flex;
+    pointer-events: none;
+  }
+  :global([data-theme='light']) .night,
+  :global([data-theme='dark']) .day {
+    display: none;
+  }
+  .scheme :global(starlight-theme-select) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .scheme :global(select) {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0;
+    margin: 0;
+  }
+  .scheme:focus-within {
+    outline: 2px solid var(--brand-blue);
+    border-radius: 0.5rem;
+  }
+  .mobile {
+    display: none;
+  }
+  @media (max-width: 60rem) {
+    .mast {
+      gap: 1.5rem;
+    }
+    .social :global(a:nth-child(2)) {
+      display: none;
+    }
+  }
+  @media (min-width: 50rem) and (max-width: 54rem) {
+    .tools :global([data-open-modal]) {
+      width: 8rem;
+    }
+    .links {
+      gap: 1rem;
+    }
+    .tools {
+      gap: 1.1rem;
+    }
+  }
+  @media (max-width: 49.99rem) {
+    .links,
+    .social,
+    .scheme:before {
+      display: none;
+    }
+    .tools {
+      gap: 0.85rem;
+    }
+    .tools :global([data-open-modal]) {
+      width: 2.5rem;
+      background: none;
+      justify-content: center;
+      color: inherit;
+    }
+    .tools :global([data-open-modal] > svg) {
+      font-size: 1.3rem;
+    }
+    .mobile {
+      display: block;
+    }
+    .mobile summary {
+      width: 2.5rem;
+      justify-content: center;
+      margin-right: -0.55rem;
+    }
+    .mobile-social {
+      padding: 1rem 0.65rem;
+      justify-content: space-between;
+    }
+    .popover {
+      right: -0.5rem;
+      left: auto;
+    }
+    .brand {
+      font-size: 1.28rem;
+      gap: 0.45rem;
+    }
+    .brand svg {
+      width: 29px;
+    }
+    .mast {
+      gap: 0.2rem;
+    }
+  }
+</style>
