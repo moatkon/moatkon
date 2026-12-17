@@ -1,0 +1,158 @@
+/* Native document navigation keeps normal history, anchors, and Starlight scripts. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  :root {
+    --ease-out: cubic-bezier(0.22, 0.75, 0.22, 1);
+    scroll-behavior: smooth;
+  }
+  .page > .header {
+    view-transition-name: masthead;
+  }
+  .intro img,
+  .chapter-art img {
+    view-transition-name: castle;
+  }
+  @media (min-width: 50rem) {
+    .sidebar-pane {
+      view-transition-name: library;
+    }
+  }
+  ::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-old(root) {
+    animation: leave-page 150ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: enter-page 270ms var(--ease-out) both;
+  }
+  ::view-transition-group(castle) {
+    animation-duration: 360ms;
+  }
+  ::view-transition-group(masthead) {
+    z-index: 2;
+  }
+  @keyframes leave-page {
+    to {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes enter-page {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* Older engines use a single local entrance instead of a second animation after a swap. */
+  @supports not selector(:active-view-transition) {
+    .chapter-copy,
+    main:has(.chapter) .sl-markdown-content {
+      animation: enter-page 270ms var(--ease-out);
+    }
+  }
+
+  .sidebar-content :is(summary, a),
+  .mast :is(summary, a),
+  .article-tools :is(button, summary, a),
+  .film-nav :is(button, a),
+  .related a,
+  starlight-toc a {
+    transition:
+      color 160ms,
+      background-color 160ms,
+      transform 200ms var(--ease-out);
+  }
+  starlight-toc a::before,
+  .mast summary svg,
+  .article-tools summary svg,
+  .sidebar-content .caret {
+    transition: transform 220ms var(--ease-out);
+  }
+  .article-tools [open] summary svg,
+  .links [open] summary svg {
+    transform: rotate(180deg);
+  }
+  .mast [open] .popover,
+  .article-tools [open] > div,
+  mobile-starlight-toc [open] .dropdown {
+    animation: open-panel 190ms var(--ease-out);
+    transform-origin: top;
+  }
+  @keyframes open-panel {
+    from {
+      opacity: 0;
+      transform: translateY(-5px) scale(0.985);
+    }
+  }
+  @supports not (interpolate-size: allow-keywords) {
+    .sidebar-content details[open] > ul {
+      animation: open-panel 210ms var(--ease-out);
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .sidebar-content details {
+      interpolate-size: allow-keywords;
+    }
+    .sidebar-content details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 240ms var(--ease-out),
+        content-visibility 240ms allow-discrete;
+    }
+    .sidebar-content details[open]::details-content {
+      height: auto;
+    }
+  }
+  @media (max-width: 49.99rem) {
+    .sidebar-pane {
+      transform: translateX(-1.25rem);
+      opacity: 0;
+      transition:
+        transform 240ms var(--ease-out),
+        opacity 180ms,
+        visibility 240ms;
+    }
+    [data-mobile-menu-expanded] .sidebar-pane {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  :is(.pagination-links a, .sl-link-card, .poster) {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.24s,
+      transform 0.24s var(--ease-out);
+  }
+  .poster img {
+    transition: transform 360ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .pagination-links a:hover,
+    .sl-link-card:hover {
+      transform: translateY(-2px);
+    }
+    .poster:hover img {
+      transform: scale(1.035);
+    }
+    .poster:hover {
+      box-shadow: 0 10px 24px #0a24452b;
+    }
+    .mast .popover a:hover,
+    .related a:hover,
+    .sidebar-content li > a:not([aria-current]):hover {
+      transform: translateX(3px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --starlight-image-zoom-animation-duration: 0ms;
+  }
+}

@@ -1,0 +1,212 @@
+---
+import { getCollection } from 'astro:content';
+import Glyph from './Glyph.astro';
+const id = Astro.url.pathname.split('/').filter(Boolean).join('/');
+const pages = (
+  await getCollection('docs', ({ id, data }) => !data.draft && /^share\/movie(\/p\d+)?$/.test(id))
+).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+---
+<div class="film-nav not-content" data-pagefind-ignore>
+  <nav aria-label="电影分页">
+    {pages.map((page, i) => (
+      <a href={'/' + page.id} aria-current={page.id === id ? 'page' : undefined} aria-label={page.data.title}>{i+1}</a>
+    ))}
+  </nav>
+  <div class="views" role="group" aria-label="影片布局">
+    <button type="button" data-mode="grid" aria-pressed="true" aria-label="海报视图" title="海报视图"><Glyph name="grid" size={17}/></button>
+    <button type="button" data-mode="list" aria-pressed="false" aria-label="列表视图" title="列表视图"><Glyph name="list" size={18}/></button>
+  </div>
+</div>
+<script>
+  const shelf = document.querySelector<HTMLElement>('.film-shelf');
+  if (shelf) {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.film-nav button');
+    const setMode = (mode: string) => {
+      shelf.dataset.mode = mode;
+      buttons.forEach((button) =>
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode)),
+      );
+    };
+    try {
+      if (localStorage.getItem('moatkon-film-view') === 'list') setMode('list');
+    } catch {}
+    document.querySelector('.views')?.classList.add('ready');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const mode = button.dataset.mode!;
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        setMode(mode);
+        try {
+          localStorage.setItem('moatkon-film-view', mode);
+        } catch {}
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          shelf.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(5px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 250, easing: 'cubic-bezier(.2,.7,.2,1)' },
+          );
+        }
+      });
+    }
+  }
+</script>
+<style>
+  .film-nav,
+  nav,
+  .views.ready,
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .film-nav {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .views {
+    display: none;
+    border: 1px solid var(--rule);
+    padding: 3px;
+    border-radius: 0.72rem;
+    gap: 0.1rem;
+  }
+  a,
+  button {
+    height: 2.25rem;
+    width: 2.25rem;
+    justify-content: center;
+    border-radius: 0.58rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  a:hover,
+  button:hover {
+    background: var(--soft);
+    color: var(--sl-color-text-accent);
+  }
+  a[aria-current] {
+    background: #255fea;
+    color: white;
+    box-shadow: 0 3px 7px #2456ef22;
+  }
+  button {
+    height: 1.95rem;
+    border-radius: 0.5rem;
+  }
+  button[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+  }
+  @media (max-width: 24rem) {
+    nav {
+      gap: 0.05rem;
+    }
+    a,
+    button {
+      width: 2rem;
+    }
+  }
+</style>
+<style is:global>
+  .film-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 2rem 1.4rem;
+    margin-top: 1.25rem;
+  }
+  .film-shelf .film,
+  .film-shelf .film-copy {
+    min-width: 0;
+    margin: 0;
+  }
+  .film .poster {
+    overflow: hidden;
+    border-radius: 0.9rem;
+    background: var(--soft);
+    aspect-ratio: 2/3;
+    box-shadow: 0 4px 14px #142c5314;
+  }
+  .film-shelf .poster starlight-image-zoom-zoomable,
+  :root .film-shelf .poster img {
+    padding: 0;
+    border-radius: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film-copy {
+    padding-top: 0.95rem;
+    line-height: 1.6;
+    min-width: 0;
+  }
+  .film-title {
+    display: block;
+    font-size: 1.07rem;
+    color: var(--sl-color-white);
+    margin-left: -0.48em;
+  }
+  .film-shelf .aliases {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.12rem;
+  }
+  .aliases em {
+    font-style: normal;
+  }
+  .film-shelf .film-note {
+    margin-top: 0.55rem;
+    font-size: 0.925rem;
+    line-height: 1.8;
+  }
+  .film-note p:empty,
+  .film-note br:first-child {
+    display: none;
+  }
+  .film-note .sl-badge {
+    white-space: normal;
+    max-width: 100%;
+    margin: 0.3rem 0;
+  }
+  .film-shelf[data-mode='list'] {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  [data-mode='list'] .film {
+    display: grid;
+    grid-template-columns: min(28%, 8.5rem) 1fr;
+    align-items: start;
+    gap: 1.35rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-mode='list'] .film-copy {
+    padding: 0;
+  }
+  @media (max-width: 40rem) {
+    .film-shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.4rem 0.9rem;
+    }
+    .film-title {
+      font-size: 0.98rem;
+    }
+    .film-note {
+      font-size: 0.855rem;
+    }
+    [data-mode='list'] .film {
+      gap: 1rem;
+    }
+  }
+</style>

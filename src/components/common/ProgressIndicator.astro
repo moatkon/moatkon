@@ -1,49 +1,44 @@
-<div class="progress-scroll-container" aria-hidden="true">
-  <div id="progress-scroll"></div>
-</div>
-
+<div class="reading-progress" aria-hidden="true"></div>
 <script>
-  window.addEventListener("scroll", updateProgressScroll, { passive: true });
-  window.addEventListener("load", function () {
-    updateProgressScroll();
-  });
-
-  function updateProgressScroll() {
-    if (document) {
-      const progressScroll = document.getElementById("progress-scroll");
-      if (progressScroll) {
-        var scrollTop = window.scrollY || document.documentElement.scrollTop;
-        var scrollHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        var progress =
-          scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-        progressScroll.style.width =
-          Math.min(100, Math.max(0, progress)) + "%";
-      }
-    }
+  // Browsers without scroll timelines update at most once per frame.
+  if (!CSS.supports('animation-timeline: scroll()')) {
+    const bar = document.querySelector<HTMLElement>('.reading-progress')!;
+    let pending = false;
+    const update = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        const total = document.documentElement.scrollHeight - innerHeight;
+        const ratio = total > 0 ? Math.max(0, Math.min(scrollY / total, 1)) : 0;
+        bar.style.transform = `scaleX(${ratio})`;
+        pending = false;
+      });
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    new ResizeObserver(update).observe(document.body);
+    update();
   }
 </script>
-
 <style>
-  html:is(:not([data-has-hero]), [data-has-sidebar], [data-has-toc]) .progress-scroll-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 0.25rem;
-    width: 100%;
-    background-color: transparent;
-    z-index: 9999;
+  .reading-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb, #64adff);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
   }
-
-  #progress-scroll {
-    height: 100%;
-    width: 0px;
-    background-color: var(--sl-color-text-accent);
-  }
-</style>
-
-<style is:global>
-  #starlight__on-this-page--mobile {
-    margin-top: 0.25rem;
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      animation: read-page auto linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes read-page {
+      to {
+        transform: scaleX(1);
+      }
+    }
   }
 </style>

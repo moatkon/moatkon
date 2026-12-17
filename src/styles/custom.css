@@ -12,114 +12,12 @@
 } */
 
 
-/* 胜利的光环*/
-.victory-glow {
-	position: relative;
-	isolation: isolate;
-	box-sizing: border-box;
-	border-radius: 0.7rem;
-  }
-  
-  .victory-glow::before {
-	content: '';
-	position: absolute;
-	inset: -4px;
-	padding: 4px;
-	background: linear-gradient(
-	  45deg,
-	  #ff0000,
-	  #ff7300,
-	  #fffb00,
-	  #48ff00,
-	  #00ffd5,
-	  #002bff,
-	  #7a00ff,
-	  #ff00c8,
-	  #ff0000
-	);
-	border-radius: inherit;
-	background-size: 400%;
-	animation: glowing 20s linear infinite;
-	-webkit-mask: 
-	  linear-gradient(#fff 0 0) content-box,
-	  linear-gradient(#fff 0 0);
-	mask-composite: exclude;
-	-webkit-mask-composite: xor;
-	/* 多层阴影创造光晕效果 */
-	box-shadow: 
-	  /* 内层发光 */
-	  0 0 10px rgba(255, 0, 0, 0.7),
-	  0 0 20px rgba(255, 115, 0, 0.5),
-	  /* 中层光晕 */
-	  0 0 30px rgba(255, 251, 0, 0.3),
-	  0 0 40px rgba(72, 255, 0, 0.2),
-	  /* 外层扩散 */
-	  0 0 50px rgba(0, 255, 213, 0.1),
-	  0 0 60px rgba(0, 43, 255, 0.1);
-	z-index: -1;
-  }
-  
-  /* 额外的光晕层 */
-  .victory-glow::after {
-	content: '';
-	position: absolute;
-	inset: -8px;
-	/* background: radial-gradient(
-	  circle,
-	  rgba(255, 115, 0, 0.3) 0%,
-	  rgba(255, 251, 0, 0.2) 30%,
-	  rgba(72, 255, 0, 0.1) 60%,
-	  transparent 100%
-	); */
-	border-radius: inherit;
-	z-index: -2;
-	animation: pulse 2s ease-in-out infinite alternate;
-  }
-  
-  @keyframes glowing {
-	0% {
-	  background-position: 0 0;
-	}
-	50% {
-	  background-position: 400% 0;
-	}
-	100% {
-	  background-position: 0 0;
-	}
-  }
-  
-  @keyframes pulse {
-	0% {
-	  opacity: 0.5;
-	  transform: scale(1);
-	}
-	100% {
-	  opacity: 0.8;
-	  transform: scale(1.05);
-	}
-  }
-  
-  /* 鼠标悬停增强效果 */
-  .victory-glow:hover::before {
-	animation-duration: 10s;
-	box-shadow: 
-	  /* 内层发光增强 */
-	  0 0 15px rgba(255, 0, 0, 0.8),
-	  0 0 30px rgba(255, 115, 0, 0.6),
-	  /* 中层光晕增强 */
-	  0 0 45px rgba(255, 251, 0, 0.4),
-	  0 0 60px rgba(72, 255, 0, 0.3),
-	  /* 外层扩散增强 */
-	  0 0 75px rgba(0, 255, 213, 0.2),
-	  0 0 90px rgba(0, 43, 255, 0.2);
-  }
-  
-  .victory-glow:hover::after {
-	animation-duration: 1s;
-  }
+.victory-glow .sl-link-card {
+  border-color: var(--brand-blue);
+  background: color-mix(in srgb, var(--brand-blue) 5%, var(--tile));
+}
 
-
-  /* 定义滚动条的整体样式 */
+/* 定义滚动条的整体样式 */
 ::-webkit-scrollbar {
     width: 8px; /* 滚动条的宽度 */
     height: 12px; /* 滚动条的高度（用于水平滚动条） */
@@ -350,9 +248,6 @@
   outline: 2px solid var(--brand-blue);
   outline-offset: 3px;
 }
-.sidebar-pane {
-  background: var(--soft);
-}
 .sidebar-content .top-level summary,
 .sidebar-content .top-level a {
   padding-block: 0.48rem;
@@ -361,32 +256,13 @@
 .sidebar-content .top-level .large {
   font-size: 1rem;
 }
-.sidebar-content .top-level summary:hover,
-.sidebar-content .top-level a:hover,
-.sidebar-content .top-level a[aria-current='page'] {
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-text-accent);
-}
-[data-has-sidebar] main h1#_top {
-  font-size: clamp(1.9rem, 3vw, 2.5rem);
-  line-height: 1.32;
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-[data-has-sidebar] .sl-markdown-content {
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-}
 .sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)) {
   color: var(--sl-color-text-accent);
 }
 .sl-markdown-content :is(video, audio, iframe) {
   max-width: 100%;
 }
-.sl-markdown-content blockquote:not(:where(.not-content *)) {
-  background: var(--soft);
-  box-shadow: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

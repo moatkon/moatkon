@@ -1,0 +1,36 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import Glyph from './Glyph.astro';
+---
+<a class="library-link" href="/#topics"><Glyph name="layers" size={19} />知识库</a>
+<Default />
+<script>
+  // Keep focus out of the covered article, including when a swipe opens the menu.
+  const mobile = matchMedia('(max-width: 49.99rem)');
+  const frame = document.querySelector<HTMLElement>('.main-frame')!;
+  const syncMenu = () => {
+    frame.inert = mobile.matches && document.body.hasAttribute('data-mobile-menu-expanded');
+  };
+  mobile.addEventListener('change', syncMenu);
+  new MutationObserver(syncMenu).observe(document.body, {
+    attributeFilter: ['data-mobile-menu-expanded'],
+  });
+  syncMenu();
+
+  // A restored, closed group must not conceal the newly visited article.
+  const current = document.querySelector<HTMLElement>('#starlight__sidebar a[aria-current="page"]');
+  if (current) {
+    for (
+      let group = current.closest('details');
+      group;
+      group = group.parentElement?.closest('details') ?? null
+    ) {
+      group.open = true;
+    }
+    const pane = document.getElementById('starlight__sidebar')!;
+    const rect = current.getBoundingClientRect();
+    if (rect.top < pane.getBoundingClientRect().top || rect.bottom > innerHeight) {
+      pane.scrollTop += rect.top - innerHeight / 2;
+    }
+  }
+</script>

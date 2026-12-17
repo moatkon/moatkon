@@ -1,17 +1,38 @@
 ---
-import StarlightTweaksTOC from 'starlight-ui-tweaks/overrides/TableOfContents.astro'
-import X2PostPromo from './common/X2PostPromo.astro'
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+import Glyph from './Glyph.astro';
 ---
-
-<div class="x2post-toc-wrapper">
-  <StarlightTweaksTOC />
-  <X2PostPromo />
+<Default />
+<div class="related">
+  <a href="https://ko-fi.com/moatkon" target="_blank" rel="noopener noreferrer">
+    <img src="/kofi.svg" width="24" height="24" alt="" />请我喝杯咖啡 <Glyph name="external" size={14}/>
+  </a>
+  <a href="https://x2post.com" target="_blank" rel="noopener noreferrer">
+    <img src="/x2post.svg" width="24" height="24" alt="" />X2Post 创造者社区 <Glyph name="external" size={14}/>
+  </a>
 </div>
-
 <style>
-  .x2post-toc-wrapper {
+  .related {
+    margin-top: 1.65rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .related a {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .related img {
+    border-radius: 0.38rem;
+  }
+  .related :global(svg) {
+    margin-left: auto;
+  }
+  .related a:hover {
+    color: var(--sl-color-text-accent);
   }
 </style>

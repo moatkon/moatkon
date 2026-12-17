@@ -11,6 +11,7 @@ import starlightAutoDrafts from "starlight-auto-drafts";
 import starlightPageActions from 'starlight-page-actions';
 import starlightUiTweaks from 'starlight-ui-tweaks';
 import rehypeImageAttributes from './src/plugins/rehype-image-attributes.mjs';
+import rehypeFilmShelf from "./src/plugins/rehype-film-shelf.mjs";
 
 const siteUrl = isPrd ? "https://moatkon.com" : "http://localhost:4321";
 const fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap';
@@ -18,7 +19,7 @@ const fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght
 export default defineConfig({
   site: siteUrl,
   markdown: {
-    rehypePlugins: [rehypeImageAttributes],
+    rehypePlugins: [rehypeImageAttributes, rehypeFilmShelf],
   },
   integrations: [
     mermaid({
@@ -205,6 +206,8 @@ export default defineConfig({
         "./src/styles/custom.css",
         "./src/styles/md.css",
         "./src/styles/aside.css",
+        "./src/styles/reading.css",
+        "./src/styles/motion.css",
       ],
       // 目录配置
       tableOfContents: {
@@ -218,6 +221,7 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         Hero: "./src/components/Hero.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        Sidebar: "./src/components/Sidebar.astro",
         TableOfContents: './src/components/TableOfContents.astro',
       },
       social: [
@@ -489,7 +493,7 @@ export default defineConfig({
           ],
         },
         {
-          label: "钢琴🎹",
+          label: "钢琴",
           collapsed: true,
           autogenerate: { directory: '/music/piano'},
         },
@@ -504,7 +508,7 @@ export default defineConfig({
               autogenerate: { directory: '/share/efficiency-tools'},
             },
             {
-              label: "电影🎬",
+              label: "电影",
               collapsed: true,
               autogenerate: { directory: '/share/movie'},
             },
@@ -519,7 +523,7 @@ export default defineConfig({
               autogenerate: { directory: '/share/positive'},
             },
             { label: "博主", link: "/share/youtube" },
-            { label: "音乐🎵", link: "/share/music" },
+            { label: "音乐", link: "/share/music" },
             { label: "网站", link: "/share/website" },
             { label: "视频", link: "/share/video" },
             { label: "UI组件库", link: "/share/ui-component-library" },
