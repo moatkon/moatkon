@@ -11,8 +11,7 @@
   .page > .header {
     view-transition-name: masthead;
   }
-  .intro img,
-  .chapter-art img {
+  .moat-scene {
     view-transition-name: castle;
   }
   @media (min-width: 50rem) {

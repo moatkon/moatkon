@@ -1,0 +1,274 @@
+---
+interface Props {
+  hero?: boolean;
+}
+const { hero = false } = Astro.props;
+---
+<div class:list={['moat-scene', { hero }]} data-pagefind-ignore>
+  <img class="day" src="/art/moat.png" width="344" height="174" alt="" fetchpriority={hero ? 'high' : 'auto'} />
+  <img class="night" src="/art/moat-night.png" width="344" height="174" alt="" />
+  <button type="button" aria-label="摸摸边牧闹闹" title="摸摸闹闹">
+    <svg
+      class="wag"
+      viewBox="0 0 80 68"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      shape-rendering="crispEdges"
+    >
+      <path
+        fill="#101528"
+        d="M0 40h20v-4h12v-6h9v-7h7v-9h6V6h5V2h4v6h5v8h4v20h-4v8h-5v6h-5v5h-9v5H37v4H0z"
+      />
+      <path
+        fill="#353957"
+        d="M6 42h19v-4h11v-6h11v-7h9v13h-5v6h-8v5H33v4H6z"
+      />
+      <path
+        fill="#eff4ff"
+        d="M41 24h8v-9h6V7h5V3h2v6h5v8h4v16h-5v8h-5v4h-4V35h-4v3h-5v-8h-7z"
+      />
+      <path fill="#a8b4d3" d="M65 17h4v16h-5v7h-4v3h-2V30h4v-5h3z" />
+    </svg>
+    <span class="puppy" aria-hidden="true"></span>
+    <svg
+      class="heart"
+      viewBox="0 0 12 11"
+      aria-hidden="true"
+      shape-rendering="crispEdges"
+    >
+      <path
+        fill="#fff"
+        d="M0 1h1V0h4v1h2V0h4v1h1v5h-2v2H8v2H7v1H5v-1H4V8H2V6H0z"
+      />
+      <path fill="#ff5366" d="M1 2h1V1h3v1h2V1h3v1h1v3H9v2H7v2H5V7H3V5H1z" />
+      <path fill="#ffc3ca" d="M2 2h2v1H2z" />
+    </svg>
+  </button>
+  <span class="speech" role="status" aria-atomic="true"></span>
+</div>
+
+<script>
+  const greetings = [
+    ['汪！我是闹闹，今天我来守城。', '我是闹闹！'],
+    ['河边巡逻一圈，一起去吗？', '去散步吗？'],
+    ['击掌成功！送你一枚爪印 🐾', '击掌！🐾'],
+    ['他负责写代码，我负责催他遛弯。', '汪汪！'],
+  ];
+
+  for (const scene of document.querySelectorAll('.moat-scene')) {
+    const dog = scene.querySelector('button')!;
+    const speech = scene.querySelector<HTMLElement>('.speech')!;
+    let next = 0;
+    let timer: number;
+    const rest = () => {
+      clearTimeout(timer);
+      speech.textContent = '';
+    };
+
+    // Touch devices may keep :hover active after a tap.
+    dog.addEventListener('pointerenter', event => {
+      dog.toggleAttribute('data-curious', event.pointerType === 'mouse');
+    });
+    dog.addEventListener('pointerleave', () => dog.removeAttribute('data-curious'));
+    dog.addEventListener('click', () => {
+      clearTimeout(timer);
+      const [full, brief] = greetings[next];
+      speech.textContent = scene.classList.contains('hero') ? full : brief;
+      next = (next + 1) % greetings.length;
+      timer = window.setTimeout(rest, 4000);
+    });
+    dog.addEventListener('blur', rest);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') rest();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!dog.contains(event.target as Node)) rest();
+    });
+    window.addEventListener('pagehide', rest);
+  }
+</script>
+
+<style>
+  .moat-scene {
+    position: relative;
+    --dog-width: 18%;
+  }
+  .hero {
+    --dog-width: 14%;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  :global([data-theme='dark']) .day,
+  :global([data-theme='light']) .night {
+    display: none;
+  }
+
+  button {
+    position: absolute;
+    left: 1%;
+    bottom: 2%;
+    width: var(--dog-width);
+    aspect-ratio: 2 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: 35%;
+    background: transparent;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+    transform: scaleX(-1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button::before {
+    content: '';
+    position: absolute;
+    left: -8%;
+    bottom: 0;
+    width: 116%;
+    height: 6%;
+    border-radius: 50%;
+    background: #14244742;
+  }
+  /* Keep a touch target on the small illustration in article headings. */
+  button::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: max(130%, 44px);
+    height: max(100%, 44px);
+  }
+  .puppy {
+    position: absolute;
+    inset: 0;
+    background: url(/art/naonao.webp) 20.14% 1.376% / 313.5% 209% no-repeat;
+  }
+  /* Load the smile with the other poses so the first tap can show it immediately. */
+  .puppy::after {
+    content: '';
+    position: absolute;
+    inset: 0 -6% -2%;
+    background: url(/art/naonao-smile.webp) center / 100% 100% no-repeat;
+    opacity: 0;
+  }
+  .wag {
+    position: absolute;
+    bottom: 2.5%;
+    left: 76%;
+    width: 46%;
+    height: 26%;
+    transform-origin: 5% 80%;
+  }
+  .heart {
+    position: absolute;
+    width: max(24%, 9px);
+    height: auto;
+    top: -14%;
+    left: 44%;
+  }
+  :global([data-theme='dark']) button {
+    filter: drop-shadow(0 0 1px #aad4ff);
+  }
+  :global([data-theme='dark']) button:not([data-curious], :focus-visible):has(+ .speech:empty) {
+    .puppy {
+      inset: auto auto 0 -11%;
+      width: 149%;
+      height: 53%;
+      background-size: 199.68% 391.875%;
+      background-position: 96% 97.85%;
+    }
+    .wag { display: none; }
+    .heart { top: 33%; }
+  }
+  button:is([data-curious], :focus-visible) .puppy {
+    background-position: 83.72% 1.376%;
+  }
+  button:has(+ .speech:not(:empty)) .puppy {
+    background-image: none;
+  }
+  button:has(+ .speech:not(:empty)) .puppy::after {
+    opacity: 1;
+  }
+  button:has(+ .speech:not(:empty)) .heart {
+    display: none;
+  }
+  .speech {
+    position: absolute;
+    left: 0;
+    bottom: calc(56% + 7px);
+    width: max-content;
+    max-width: 13rem;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--sl-color-white);
+    background: var(--tile);
+    font-size: .84rem;
+    font-weight: 550;
+    line-height: 1.55;
+    pointer-events: none;
+  }
+  .hero .speech {
+    bottom: 48%;
+    font-size: .92rem;
+  }
+  .speech:not(:empty) {
+    padding: .55rem .8rem;
+    border: 2px solid;
+    border-radius: .75rem;
+    box-shadow: 3px 4px 0 #10234b25;
+  }
+  .speech:not(:empty)::after {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .hero .speech::after { left: clamp(1rem, 4vw, 2.7rem); }
+  @container (max-width: 35rem) {
+    .speech:not(:empty) {
+      font-size: .75rem;
+      padding: .25rem .45rem;
+      border-radius: .55rem;
+    }
+    .speech:not(:empty)::after { left: .55rem; }
+  }
+  @media (max-width: 46rem) {
+    .hero .speech:not(:empty) {
+      max-width: 9rem;
+      padding: .4rem .6rem;
+      font-size: .81rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .wag { animation: wag 2s ease-in-out 2; }
+    button:is([data-curious], :focus-visible) .wag,
+    button:has(+ .speech:not(:empty)) .wag { animation: happy .6s ease-in-out 5; }
+    .speech:not(:empty) { animation: greet .2s ease-out; }
+    .heart { transition: scale .2s ease-out; }
+    button:is([data-curious], :focus-visible) .heart { scale: 1.25; }
+  }
+  @keyframes wag {
+    0%, 40%, 100% { transform: rotate(0); }
+    55%, 85% { transform: rotate(-22deg); }
+    70% { transform: rotate(12deg); }
+  }
+  @keyframes happy {
+    0%, 100% { transform: rotate(8deg); }
+    50% { transform: rotate(-32deg); }
+  }
+  @keyframes greet {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+</style>

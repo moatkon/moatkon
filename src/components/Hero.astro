@@ -1,5 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/Hero.astro';
+import MoatScene from './MoatScene.astro';
 import Glyph from './Glyph.astro';
 const { id, entry } = Astro.locals.starlightRoute;
 ---
@@ -14,8 +15,7 @@ const { id, entry } = Astro.locals.starlightRoute;
         <a href="https://links.moatkon.com"><Glyph name="mail" size={18}/>联系我</a>
       </div>
     </div>
-    <img class="day" src="/art/moat.png" alt="" fetchpriority="high" width="344" height="174"/>
-    <img class="night" src="/art/moat-night.png" alt="" width="344" height="174"/>
+    <div class="landscape"><MoatScene hero /></div>
   </section>
 )}
 
@@ -25,10 +25,6 @@ const { id, entry } = Astro.locals.starlightRoute;
     align-items: center;
     justify-content: space-between;
     padding-block: clamp(2.75rem, 4.2vw, 4rem) clamp(3rem, 4.6vw, 4.7rem);
-  }
-  :global([data-theme='light']) .night,
-  :global([data-theme='dark']) .day {
-    display: none;
   }
   .intro > div {
     position: relative;
@@ -80,11 +76,9 @@ const { id, entry } = Astro.locals.starlightRoute;
     color: var(--sl-color-white);
     font-weight: 650;
   }
-  img {
+  .landscape {
+    flex-shrink: 0;
     width: 57%;
-    height: auto;
-    image-rendering: pixelated;
-    pointer-events: none;
     margin-right: -1.2%;
   }
   .actions {
@@ -123,7 +117,7 @@ const { id, entry } = Astro.locals.starlightRoute;
     background: #164bd1;
   }
   @media (max-width: 56rem) {
-    img {
+    .landscape {
       width: 52%;
     }
     .actions {
@@ -155,7 +149,7 @@ const { id, entry } = Astro.locals.starlightRoute;
       margin-top: 1.35rem;
       font-size: 0.94rem;
     }
-    img {
+    .landscape {
       width: min(100%, 28rem);
       margin: 0;
     }

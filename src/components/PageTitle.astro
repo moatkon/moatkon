@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { Icon } from '@astrojs/starlight/components';
 import { topics } from './home/topics';
+import MoatScene from './MoatScene.astro';
 import Glyph from './Glyph.astro';
 
 const { id, lastUpdated } = Astro.locals.starlightRoute;
@@ -37,10 +38,7 @@ const links = [
       </details>
     </div>
   </div>
-  <div class="chapter-art" aria-hidden="true">
-    <img class="day" src="/art/moat.png" width="344" height="174" alt="" />
-    <img class="night" src="/art/moat-night.png" width="344" height="174" alt="" />
-  </div>
+  <div class="chapter-art"><MoatScene /></div>
 </div>
 
 <script>
@@ -113,15 +111,6 @@ const links = [
   }
   .chapter-art {
     flex: 0 0 31%;
-  }
-  img {
-    width: 100%;
-    height: auto;
-    image-rendering: pixelated;
-  }
-  :global([data-theme='dark']) .day,
-  :global([data-theme='light']) .night {
-    display: none;
   }
   nav,
   a,
