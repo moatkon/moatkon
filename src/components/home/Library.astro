@@ -48,10 +48,13 @@ const sites = [
   <section id="recent" aria-labelledby="recent-title" data-pagefind-ignore>
     <div class="section-head">
       <h2 id="recent-title"><Glyph name="clock" size={24}/>最近更新</h2>
-      <select aria-label="按主题筛选文章" hidden>
-        <option value="">全部主题</option>
-        {topics.map(topic => <option value={topic.id}>{topic.title}</option>)}
-      </select>
+      <div class="topic-filter">
+        <select aria-label="按主题筛选文章" hidden>
+          <option value="">全部主题</option>
+          {topics.map(topic => <option value={topic.id}>{topic.title}</option>)}
+        </select>
+        <Glyph name="chevron" size={16}/>
+      </div>
     </div>
     <ul id="post-list">
       {posts.map(({ title, href, date, topic }) => (
@@ -101,6 +104,22 @@ const sites = [
     }
     button.hidden = matches <= limit;
   }
+
+  // The floating back-to-top button shares the filter's right edge on narrow screens.
+  function avoidOverlap() {
+    const back = document.getElementById('scroll-to-top-button');
+    if (!back) return;
+    const filter = select.getBoundingClientRect();
+    const rect = back.getBoundingClientRect();
+    back.classList.toggle(
+      'overlaps-filter',
+      filter.right > rect.left && filter.left < rect.right && filter.bottom > rect.top && filter.top < rect.bottom
+    );
+  }
+  window.addEventListener('scroll', avoidOverlap, { passive: true });
+  window.addEventListener('resize', avoidOverlap);
+  window.addEventListener('load', avoidOverlap);
+
   select.hidden = false;
   select.addEventListener('change', () => {
     limit = 6;
@@ -167,14 +186,13 @@ const sites = [
   }
   a:hover,
   button:hover,
-  select:hover,
   .topic:hover h3 {
     color: var(--sl-color-text-accent);
   }
   .count,
   small,
   time,
-  select,
+  .topic-filter,
   .quotes a {
     color: var(--muted);
     font-size: 0.875rem;
@@ -225,14 +243,51 @@ const sites = [
   }
   #recent .section-head {
     margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   select,
   button {
     cursor: pointer;
     background: var(--tile);
     border: 1px solid var(--rule);
-    padding: 0.42rem 0.7rem;
     border-radius: 0.55rem;
+  }
+  .topic-filter {
+    position: relative;
+    display: grid;
+    align-items: center;
+  }
+  .topic-filter :global(svg) {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    pointer-events: none;
+  }
+  select[hidden] + :global(svg) {
+    display: none;
+  }
+  select {
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.5;
+    min-inline-size: 9.5em;
+    padding: 0.5rem 2.25rem 0.5rem 0.85rem;
+  }
+  @supports not (appearance: base-select) {
+    select {
+      appearance: none;
+    }
+  }
+  .topic-filter:is(:hover, :focus-within, :has(select:open)) {
+    color: var(--sl-color-text-accent);
+  }
+  select:is(:hover, :focus-visible, :open) {
+    border-color: var(--brand-blue);
+  }
+  :global(#scroll-to-top-button.overlaps-filter) {
+    visibility: hidden;
+    transition: none;
   }
   ul {
     list-style: none;

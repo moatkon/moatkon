@@ -248,6 +248,51 @@
   outline: 2px solid var(--brand-blue);
   outline-offset: 3px;
 }
+
+/* Keep the native picker on browsers without customizable selects. */
+@supports (appearance: base-select) {
+  :is(.topic-filter, .scheme) select,
+  :is(.topic-filter, .scheme) select::picker(select) {
+    appearance: base-select;
+  }
+  :is(.topic-filter, .scheme) select::picker-icon {
+    display: none;
+  }
+  :is(.topic-filter, .scheme) select::picker(select) {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
+    position-try-order: most-block-size;
+    margin-block: 0.4rem;
+    min-inline-size: max(7rem, anchor-size(width));
+    padding: 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: var(--sl-color-bg);
+    box-shadow: 0 12px 40px #081f481a;
+  }
+  :is(.topic-filter, .scheme) option {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sl-color-white);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  :is(.topic-filter, .scheme) option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  :is(.topic-filter, .scheme) option:checked {
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  :is(.topic-filter, .scheme) option:is(:hover, :focus-visible) {
+    background: var(--soft);
+    outline-offset: -2px;
+  }
+}
+
 .sidebar-content .top-level summary,
 .sidebar-content .top-level a {
   padding-block: 0.48rem;

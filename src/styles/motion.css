@@ -69,11 +69,13 @@
   }
   starlight-toc a::before,
   .mast summary svg,
+  .topic-filter svg,
   .article-tools summary svg,
   .sidebar-content .caret {
     transition: transform 220ms var(--ease-out);
   }
   .article-tools [open] summary svg,
+  .topic-filter select:is(:open) + svg,
   .links [open] summary svg {
     transform: rotate(180deg);
   }
