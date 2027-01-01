@@ -4,10 +4,11 @@ import { Icon } from '@astrojs/starlight/components';
 import { topics } from './home/topics';
 import MoatScene from './MoatScene.astro';
 import Glyph from './Glyph.astro';
+import { formatDate } from '../utils/date';
 
 const { id, lastUpdated, entry } = Astro.locals.starlightRoute;
 const topic = topics.find((item) => item.id === id.split('/')[0]);
-const date = lastUpdated?.toISOString().slice(0, 10);
+const date = formatDate(lastUpdated);
 // Markdown endpoints copy source files preserving their original casing (e.g. HashMap.md),
 // while Starlight's HTML route slugs are lowercased (e.g. /base/hashmap/).
 function getMarkdownPath() {
@@ -36,8 +37,15 @@ const links = [
 <div class="chapter">
   <div class="chapter-copy">
     <nav aria-label="当前位置" data-pagefind-ignore>
-      <a href="/#topics">知识库</a>
-      {topic && <><span aria-hidden="true">/</span><a href={topic.href}>{topic.title}</a></>}
+      {topic ? (
+        <>
+          <a href="/#topics">知识库</a>
+          <span aria-hidden="true">/</span>
+          <a href={topic.href}>{topic.title}</a>
+        </>
+      ) : (
+        <a href="/">首页</a>
+      )}
     </nav>
     <Default />
     <div class="article-tools print:hidden" data-pagefind-ignore>

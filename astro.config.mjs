@@ -422,7 +422,7 @@ export default defineConfig({
             {
               label: "Duolingo 多邻国",
               link: "/english/duolingo",
-              attrs: { style: "text-decoration: line-through;color:grey" },
+              attrs: { style: "text-decoration: line-through;color:var(--muted)" },
             },
             { label: "Cambly免费教材", link: "/english/cambly" },
             {
