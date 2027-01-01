@@ -4,7 +4,7 @@ dist/
 .astro/
 
 # dependencies
-node_modules/
+node_modules
 
 # logs
 npm-debug.log*
@@ -17,8 +17,14 @@ pnpm-debug.log*
 .env
 .env.production
 
+# backup files
+*.bkp
+*.bak
+
 # macOS-specific files
 .DS_Store
 .idea
 /cms/package-lock.json
-src/.DS_Store
+
+# local tool settings
+.claude/settings.local.json
