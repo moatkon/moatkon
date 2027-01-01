@@ -11,6 +11,7 @@ import starlightPageActions from 'starlight-page-actions';
 import starlightUiTweaks from 'starlight-ui-tweaks';
 import rehypeImageAttributes from './src/plugins/rehype-image-attributes.mjs';
 import rehypeFilmShelf from "./src/plugins/rehype-film-shelf.mjs";
+import rehypeTableScroll from "./src/plugins/rehype-table-scroll.mjs";
 
 const siteUrl = isPrd ? "https://moatkon.com" : "http://localhost:4321";
 const fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap';
@@ -18,7 +19,7 @@ const fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght
 export default defineConfig({
   site: siteUrl,
   markdown: {
-    rehypePlugins: [rehypeImageAttributes, rehypeFilmShelf],
+    rehypePlugins: [rehypeImageAttributes, rehypeFilmShelf, rehypeTableScroll],
   },
   integrations: [
     mermaid({
