@@ -45,3 +45,29 @@
 	border-radius: 0.5rem;
 	padding: 0.25rem;
 }
+
+/* 兼容历史文章内联颜色，保证明暗主题下的文本对比度 */
+.sl-markdown-content :is([style*="color:red" i], [style*="color: red" i]) {
+	color: var(--color-red-600) !important;
+}
+.sl-markdown-content :is([style*="color:grey" i], [style*="color: gray" i]) {
+	color: var(--muted) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content :is([style*="color:red" i], [style*="color: red" i]) {
+	color: var(--color-red-300) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content :is([style*="color:green" i], [style*="color: green" i]) {
+	color: var(--color-green-300) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content :is([style*="color:blue" i], [style*="color: blue" i]) {
+	color: var(--color-blue-300) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content :is([style*="color:grey" i], [style*="color: gray" i]) {
+	color: var(--muted) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content [style*="#9c27b0" i] {
+	color: var(--color-purple-300) !important;
+}
+:root[data-theme="dark"] .sl-markdown-content [style*="#564040" i] {
+	color: var(--color-orange-300) !important;
+}

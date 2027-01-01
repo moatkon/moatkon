@@ -1,7 +1,15 @@
 ---
 import Default from '@astrojs/starlight/components/Sidebar.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import Glyph from './Glyph.astro';
+const { id } = Astro.locals.starlightRoute;
 ---
+<div class="mobile-site-nav">
+  <a href="/" aria-current={id === '' ? 'page' : undefined}>首页</a>
+  <a href="https://blog.moatkon.com" target="_blank" rel="noopener">博客 <Glyph name="external" size={14} /></a>
+  <a href="/contact" aria-current={id === 'contact' ? 'page' : undefined}>关于我</a>
+  <div class="mobile-site-social"><SocialIcons /></div>
+</div>
 <a class="library-link" href="/#topics"><Glyph name="layers" size={19} />知识库</a>
 <Default />
 <script>
@@ -33,4 +41,66 @@ import Glyph from './Glyph.astro';
       pane.scrollTop += rect.top - innerHeight / 2;
     }
   }
+
+  // Collapse the mobile sidebar after opening an external link, e.g. 博客.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.mobile-site-nav a')) {
+    link.addEventListener('click', () => {
+      const menu = document.querySelector<HTMLElement & { setExpanded?: (expanded: boolean) => void }>(
+        'starlight-menu-button',
+      );
+      if (typeof menu?.setExpanded === 'function') menu.setExpanded(false);
+      else document.body.removeAttribute('data-mobile-menu-expanded');
+    });
+  }
 </script>
+
+<style>
+  .mobile-site-nav {
+    display: none;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--sl-color-gray-2);
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  .mobile-site-nav > a {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 0.45rem;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .mobile-site-nav > a:hover {
+    background: var(--soft);
+    color: var(--sl-color-text-accent);
+  }
+  .mobile-site-nav > a[aria-current='page'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+  }
+  .mobile-site-social {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    font-size: 1.25rem;
+    padding: 0.45rem 0.55rem 0;
+  }
+  .mobile-site-nav :global(a[rel='me']) {
+    color: inherit;
+    margin: -0.42em;
+    padding: 0.42em;
+  }
+  .mobile-site-nav :global(a[rel='me']:hover) {
+    color: var(--sl-color-text-accent);
+  }
+  @media (max-width: 49.99rem) {
+    .mobile-site-nav {
+      display: flex;
+    }
+  }
+</style>
