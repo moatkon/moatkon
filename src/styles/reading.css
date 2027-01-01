@@ -311,6 +311,10 @@ main:has(.chapter) .sl-markdown-content > :first-child {
   -webkit-overflow-scrolling: touch;
 }
 .sl-markdown-content table:not(:where(.not-content *)) {
+  border-radius: 0.65rem;
+  border: 1px solid var(--rule);
+}
+.sl-markdown-content .table-scroll > table:not(:where(.not-content *)) {
   display: table;
   width: 100%;
   overflow: visible;
@@ -326,6 +330,9 @@ main:has(.chapter) .sl-markdown-content > :first-child {
 }
 .sl-markdown-content table th:not(:where(.not-content *)) {
   background: var(--soft);
+}
+.sl-markdown-content .table-scroll th:not(:where(.not-content *)) {
+  white-space: nowrap;
 }
 .sl-markdown-content table tbody tr:last-child > :is(th, td):not(:where(.not-content *)) {
   border-bottom: 0;

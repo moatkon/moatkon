@@ -17,7 +17,7 @@ export default function rehypeTableScroll() {
       parent.children[index] = {
         type: 'element',
         tagName: 'div',
-        properties: { className: ['table-scroll'] },
+        properties: { className: ['table-scroll'], tabIndex: 0 },
         children: [node],
       };
     }
