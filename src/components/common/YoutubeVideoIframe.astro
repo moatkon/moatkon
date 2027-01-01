@@ -1,62 +1,91 @@
 ---
-// YoutubeVideoIframe.astro
-// Define the props with their types and default values
 interface Props {
-  // iframe的链接url
-  iframeUrl: string;
-  // 有的视频会被禁止,这里控制提示字符是否显示
-  forbidden: boolean;
-  // 当视频禁止了,传youtube视频链接
-  vurl: string;
-  // youtube博主url
-  yurl: string;
-  // youbube博主名
-  yname: string;
-  // 是否显示youtube信息,因为有的视频并没有博主
-  yshow: boolean;
+  /** YouTube 嵌入地址中的视频 ID（可带查询参数） */
+  iframeUrl?: string;
+  /** 视频所有者是否禁止在其他网站嵌入 */
+  forbidden?: boolean;
+  /** 禁止嵌入时跳转到 YouTube 观看的视频 ID */
+  vurl?: string;
+  /** YouTube 博主频道路径，如 @moatkon */
+  yurl?: string;
+  /** YouTube 博主名 */
+  yname?: string;
+  /** 是否显示博主信息 */
+  yshow?: boolean;
+  /** iframe 标题，用于无障碍描述 */
+  title?: string;
 }
 
-// Default prop values
 const {
   iframeUrl = '',
   forbidden = false,
   vurl = '',
   yurl = '',
   yname = '',
-  yshow = true
+  yshow = true,
+  title,
 } = Astro.props;
+
+const videoId = iframeUrl.split('?')[0];
+const hasHost = Boolean(yshow && yname && yurl);
+const iframeTitle = title || (yname ? `${yname} 的 YouTube 视频` : 'YouTube 视频');
+const watchUrl = `https://www.youtube.com/watch?v=${vurl || videoId}?utm_source=moatkon.com`;
 ---
 
-<div>
-  {yshow && (
-    <div>
-      <span style="font-weight: bolder;">视频博主: </span>
+<div class="video-embed">
+  {hasHost && (
+    <div class="host">
+      <span class="label">视频博主:</span>
       <a href={`https://www.youtube.com/${yurl}?utm_source=moatkon.com`}>{yname}</a>
     </div>
   )}
-  
-  <p style="font-weight: bolder;">Youtube视频:</p>
+
+  <p class="label">Youtube视频:</p>
   <blockquote><p>需要网络可以访问youtube,视频才会展示</p></blockquote>
-  
+
   {forbidden ? (
-    <p>
-      <span style="color: green;">
-        视频所有者已禁止该视频在其他网站上播放此视频,请点击下方的
-        <a href={`https://www.youtube.com/watch?v=${vurl}?utm_source=moatkon.com`} style="color: red;">
-          在 YouTube 上观看
-        </a>
-        跳转到youtube上即可观看
-      </span>
+    <p class="blocked">
+      视频所有者已禁止该视频在其他网站上播放此视频,请点击下方的
+      <a href={watchUrl}>在 YouTube 上观看</a>
+      跳转到youtube上即可观看
     </p>
   ) : (
-    <div style="position: relative; width: 100%; height: 0; padding-bottom: 56.25%;">
-      <iframe 
+    <div class="frame">
+      <iframe
         src={`https://www.youtube.com/embed/${iframeUrl}`}
-        title="YouTube video player"
+        title={iframeTitle}
+        loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowfullscreen
-        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
       ></iframe>
     </div>
   )}
 </div>
+
+<style>
+  .host {
+    margin-bottom: 0.5rem;
+  }
+  .label {
+    font-weight: bolder;
+  }
+  .blocked {
+    color: var(--sl-color-text);
+  }
+  .blocked a {
+    color: var(--sl-color-text-accent);
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.25%;
+  }
+  .frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

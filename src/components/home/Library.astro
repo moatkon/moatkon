@@ -116,9 +116,17 @@ const sites = [
       filter.right > rect.left && filter.left < rect.right && filter.bottom > rect.top && filter.top < rect.bottom
     );
   }
-  window.addEventListener('scroll', avoidOverlap, { passive: true });
-  window.addEventListener('resize', avoidOverlap);
-  window.addEventListener('load', avoidOverlap);
+  let overlapFrame = 0;
+  function scheduleAvoidOverlap() {
+    if (overlapFrame) return;
+    overlapFrame = requestAnimationFrame(() => {
+      overlapFrame = 0;
+      avoidOverlap();
+    });
+  }
+  window.addEventListener('scroll', scheduleAvoidOverlap, { passive: true });
+  window.addEventListener('resize', scheduleAvoidOverlap);
+  window.addEventListener('load', scheduleAvoidOverlap);
 
   select.hidden = false;
   select.addEventListener('change', () => {
