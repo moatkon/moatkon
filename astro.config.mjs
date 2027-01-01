@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import react from "@astrojs/react";
 const isPrd = process.env.NODE_ENV === "production";
 import starlightImageZoom from 'starlight-image-zoom';
 import starlightSidebarSwipe from 'starlight-sidebar-swipe';
@@ -113,6 +112,11 @@ export default defineConfig({
             onload: "this.media='all'",
           },
         },
+        // JavaScript 不可用时仍加载字体样式
+        {
+          tag: "noscript",
+          content: `<link rel="stylesheet" href="${fontUrl.replaceAll("&", "&amp;")}" />`,
+        },
         // 主题色, 移动端浏览器地址栏跟随明暗主题
         {
           tag: "meta",
@@ -165,31 +169,8 @@ export default defineConfig({
           tag: "meta",
           attrs: { name: "twitter:image", content: `${siteUrl}/og-image.png` },
         },
-        //ga 已经使用cf标记管理来设置ga了
-        // {
-        //   tag: 'script',
-        //   attrs: {
-        //     src: isPrd ? 'https://www.googletagmanager.com/gtag/js?id=G-83FGM7HTQ2' : '/lib/devMode.js',
-        //     async: true
-        //   }
-        // },
-        // {
-        //   tag: 'script',
-        //   attrs: {
-        //     src: isPrd ? '/lib/gtag.js' : '/lib/devMode.js'
-        //   }
-        // },
-        // adsense
-        {
-          tag: "script",
-          attrs: {
-            src: isPrd
-              ? "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1453990415987216"
-              : "/lib/devMode.js",
-            async: true,
-            crossorigin: "anonymous",
-          },
-        },
+        // GA 已经使用 Cloudflare 标记管理来设置，无需在此注入 gtag 脚本
+        // AdSense 脚本由 common/GoogleAd.astro 只在有广告位的生产页面加载, 避免全站重复请求
         // adsense元标记
         {
           tag: "meta",
@@ -441,7 +422,7 @@ export default defineConfig({
             {
               label: "Duolingo 多邻国",
               link: "/english/duolingo",
-              attrs: { style: "text-decoration: line-through;color:grey" },
+              attrs: { style: "text-decoration: line-through;color:var(--muted)" },
             },
             { label: "Cambly免费教材", link: "/english/cambly" },
             {
@@ -580,12 +561,6 @@ export default defineConfig({
         //   ]
         // }
       ],
-    }),
-    // 集成react
-    react({
-      // namespace: "React",
-      include: ["**/moatkon-react/*"],
-      // experimentalReactChildren: true,// 告诉 Astro 将子元素始终作为 React vnodes 传递给 React。虽然这样做会有一些运行时成本，但有助于保持兼容性
     }),
   ],
   vite: {

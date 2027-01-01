@@ -7,12 +7,12 @@ import { visit } from 'unist-util-visit';
 const publicDir = fileURLToPath(new URL('../../public/', import.meta.url));
 const sizeCache = new Map();
 
-async function imageSize(src) {
-  if (sizeCache.has(src)) return sizeCache.get(src);
-
+async function readImageSize(src) {
   let size;
   try {
-    const filePath = path.resolve(publicDir, decodeURIComponent(src).replace(/^\//, ''));
+    // 忽略 ?v=1 之类的查询参数和锚点, 以便命中 public 下的真实文件
+    const cleanSrc = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+    const filePath = path.resolve(publicDir, cleanSrc.replace(/^\//, ''));
     if (filePath.startsWith(publicDir) && fs.existsSync(filePath)) {
       const { width, height } = await sharp(filePath).metadata();
       if (width && height) size = { width, height };
@@ -21,8 +21,13 @@ async function imageSize(src) {
     // 无法读取尺寸时保持原样, 不影响构建
   }
 
-  sizeCache.set(src, size);
   return size;
+}
+
+function imageSize(src) {
+  // 缓存 Promise, 避免同一张图片并发触发多次 sharp 读取
+  if (!sizeCache.has(src)) sizeCache.set(src, readImageSize(src));
+  return sizeCache.get(src);
 }
 
 /** 为 Markdown 图片补充懒加载、异步解码与固有尺寸, 减少首屏请求和布局偏移。 */

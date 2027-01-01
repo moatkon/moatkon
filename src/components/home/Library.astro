@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Glyph from '../Glyph.astro';
 import { topics } from './topics';
+import { formatDate } from '../../utils/date';
 
 const docs = await getCollection('docs', ({ data }) => !data.draft);
 // When a batch update touches many posts, show different topics first.
@@ -10,7 +11,7 @@ const posts = docs
   .flatMap(({ id, data }) => {
     const topic = topics.find((item) => item.id === id.split('/')[0]);
     if (!topic) return [];
-    const date = data.lastUpdated instanceof Date ? data.lastUpdated.toISOString().slice(0, 10) : '';
+    const date = formatDate(data.lastUpdated);
     const key = date + topic.id;
     const rank = ranks.get(key) ?? 0;
     ranks.set(key, rank + 1);
@@ -116,9 +117,17 @@ const sites = [
       filter.right > rect.left && filter.left < rect.right && filter.bottom > rect.top && filter.top < rect.bottom
     );
   }
-  window.addEventListener('scroll', avoidOverlap, { passive: true });
-  window.addEventListener('resize', avoidOverlap);
-  window.addEventListener('load', avoidOverlap);
+  let overlapFrame = 0;
+  function scheduleAvoidOverlap() {
+    if (overlapFrame) return;
+    overlapFrame = requestAnimationFrame(() => {
+      overlapFrame = 0;
+      avoidOverlap();
+    });
+  }
+  window.addEventListener('scroll', scheduleAvoidOverlap, { passive: true });
+  window.addEventListener('resize', scheduleAvoidOverlap);
+  window.addEventListener('load', scheduleAvoidOverlap);
 
   select.hidden = false;
   select.addEventListener('change', () => {

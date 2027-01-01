@@ -11,6 +11,7 @@ const tagline =
     description: '页面未找到 · Page not found',
     template: 'splash',
     editUrl: false,
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
     hero: {
       tagline,
       actions: [{ text: '回到首页', link: '/', icon: 'right-arrow', variant: 'primary' }],

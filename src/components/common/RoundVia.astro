@@ -1,6 +1,23 @@
 ---
-const { via } = Astro.props;
+interface Props {
+  via: string;
+  alt?: string;
+}
+const { via, alt = '' } = Astro.props;
 ---
-<div style="display: flex; justify-content: center; align-items: center;">
-  <img src={via} style="border-radius: 50%; display: block;" />
+<div class="round-via">
+  <img src={via} alt={alt} width="176" height="176" loading="lazy" decoding="async" />
 </div>
+
+<style>
+  .round-via {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  img {
+    border-radius: 50%;
+    display: block;
+    height: auto;
+  }
+</style>
